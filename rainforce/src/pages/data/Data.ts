@@ -53,11 +53,11 @@ export function DataPage() {
     <div class="page-head"><div><span class="kicker">Data</span><h1 style=${"font-size:24px"}>Import, export, inspect</h1>
       <p class="muted small" style=${"max-width:640px"}>The only place study data is moved or erased. Imports replace progress with the backup's snapshot; the reset is the single destructive action and stays behind a typed confirmation.</p></div></div>
     <div class="grid-3">
-      <${Card}><span class="kicker">Backup</span><h3>Export (format v4)</h3>
+      <${Card}><span class="kicker">Backup</span><h3>Export (format v5)</h3>
         <p class="small muted">Full superset: SAT + IELTS records, sessions, SRS state, campaign.</p>
         <${Button} variant="primary" icon="download" onClick=${doExport}>Download backup<//>
       <//>
-      <${Card}><span class="kicker">Restore</span><h3>Import (v1/v2/v3/v4)</h3>
+      <${Card}><span class="kicker">Restore</span><h3>Import (v1/v2/v3/v4/v5)</h3>
         <p class="small muted">A preview summary appears before anything changes.</p>
         <label class="btn btn-subtle" style=${"cursor:pointer"}>${Icon({ name: "upload", size: 16 })} Choose backup file<input type="file" accept=".json,application/json" style=${"display:none"} onChange=${pickFile} /></label>
       <//>

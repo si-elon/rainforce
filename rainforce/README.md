@@ -1,8 +1,8 @@
 # Rainforce Unified Study System
 
-A private, local-first Rainforce SAT + IELTS Academic learning application. It keeps SAT and IELTS Academic in one application, with guided IELTS lessons, fixed missions, official/partner external practice links, resource references, and manual assessment tracking alongside the existing SAT curriculum, vocabulary, revision, analytics, and local persistence. The 2.x engine line (the Mission Control re-conception build) has landed real learner-facing capability across its slices — score entry, baseline capture, honest timing, the daily ledger, the campaign verdict, and IELTS poka-yoke — with every existing study record preserved. The current package version is single-sourced in [`package.json`](package.json).
+A private, local-first Rainforce SAT + IELTS Academic learning application. It keeps SAT and IELTS Academic in one application, with guided IELTS lessons, fixed missions, official/partner external practice links, resource references, and manual assessment tracking alongside the existing SAT curriculum, vocabulary, revision, analytics, and local persistence. The current standalone package and GitHub release are **Rainforce 0.1.0**. It carries forward the 2.x engine work summarized below as historical context; those versions are not the current package or release version. The current version is single-sourced in [`package.json`](package.json).
 
-## What is new in 0.1.0
+## Current release: Rainforce 0.1.0
 
 - **Fixed daily loop:** Mission Control starts only the next scheduled block; closing it records task completion. Due reviews, open deviations, missed checkpoints, and recovery signals no longer preempt or re-derive the fixed sequence. Older snapshots are filtered so stale adaptive blocks cannot return after upgrade or backup restore.
 - **Missed work stays missed:** the calendar continues on its original day; missed tasks are marked on the Plan timeline and are never carried forward. Campaign dates, daily target, score goals, and checkpoint positions are locked to the versioned campaign.
@@ -11,33 +11,37 @@ A private, local-first Rainforce SAT + IELTS Academic learning application. It k
 - **Original R&W practice:** the app-authored SAT Reading & Writing question pool is expanded to 54 items, balanced across nine strands and three difficulty levels, with answer explanations.
 - **IELTS integration:** each daily IELTS mission links to skill-matched authorized external practice. The local app continues to store only progress references and learner-entered assessment evidence.
 
-## What is new in 2.1.5
+## Historical engine milestones
+
+The following versioned notes describe the previous engine line incorporated into the current standalone release. They are historical milestones, not current Rainforce release versions.
+
+### Rainforce 2.1.5 (historical engine)
 
 - **Ledger — the daily mark (NL5):** a `/ledger` screen computes the day's mark from the evidence stream (minutes planned/actual, items by difficulty, accuracy with n, capacity spent, sleep/energy), charts the baseline-anchored trajectory vs goal (labeled projected, confidence by n), and evaluates the policy-driven risk-off triggers (sleep, accuracy, capacity, deviation backlog, missed day) against recorded evidence.
 - **Verdict report (NL7):** a `/verdict` screen assembles the campaign's whole story — baseline → gates → trajectory → clear-rate → capacity → IELTS coverage → honest projection → cycle decision — as an immutable, exportable record; assembly is deterministic and evidence-only.
 - **IELTS poka-yoke:** missions are addressed by server-minted id (legacy day links still resolve); the assessment form is component-complete — a full mock requires all five component bands, and editing preserves unsent components; module pages resolve lessons and actions correctly. The day-12 external mock is recordable end-to-end.
 - **Deep links + polish:** `/practice` honors `?topic`/`?subject` (and the seeded mixed-practice link); lesson completion is a single request; the Settings save fires no stray dead POST.
 - **CI consistency gates:** registry diff, inventory count re-derivation, version single-source, and the WCAG 2.2 AA token contrast check — each self-tested against intentional drift; the zero-write steady-state boot gate now covers the v6/v7 tables and runs in CI. The light-theme accent is darkened to `#3565c0` (AA-compliant) with success/warning darkened one step for badge contrast.
-- **Schema v7 (additive):** the immutable `verdicts` table, with a versioned `pre-2.1.4.bak` pre-upgrade backup; backups export it; the typed reset clears it.
+- **Schema v7/v8 (additive):** v7 added immutable `verdicts` records; v8 re-anchors legacy campaign dates and takes a `pre-2.1.5.bak` safety copy. Backups export verdicts and the typed reset clears them.
 
-## What is new in 2.1.3
+### Rainforce 2.1.3 (historical engine)
 
 - **Checkpoint score entry (the first engine capability):** mock and checkpoint scores — Bluebook, paper, Question Bank, or section simulation — can finally be recorded in the app from the Analytics/Mocks screen with their source labeled; Analytics and the Overview checkpoint radar reflect them immediately. Before this, no screen could store a mock score at all.
 - **Baseline capture:** the Settings baseline form records a source-labeled SAT baseline (total / R&W / Math, with date), server-validated; it informs the progress posture label but never changes or gates scheduled work.
 - **Honest timing:** attempt windows are now measured server-side (question shown → submitted); the old client-declared 30-second constant is rejected, and pace analytics reflect measured work.
 - **Route registry + single version source:** all routes live in one registry that CI diffs against what the app can emit (drift fails the build), and the version is injected from package.json at build time — the "22 routes" / version-string fiction is gone.
 
-## What is new in 2.1.2
+### Rainforce 2.1.2 (historical engine)
 
 - **Unified version strings:** package.json, both READMEs, the bootstrap payload, and the UI fallbacks now all report one version, fixing the 2.0.0/2.1.0/2.1.1 disagreement.
 - **Runtime unchanged:** application behavior is identical to 2.1.1; the engine build (baseline capture, honest timing, scored gates, computed plans) follows the landed roadmap.
 
-## What is included (2.0 highlights first)
+### Rainforce 2.0 (historical feature baseline)
 
 - **Multi-page application:** Overview, Plan (timeline + day detail + task drawer), SAT workspace (topic grids, lessons with on-page completion, Desmos mini-course, progress), IELTS workspace (modules, missions, assessment tracker, band history), Practice (library + session runner), Examination Center, Revision (hub, vocabulary deck, mistake library), Analytics (trend, weakness, pace, mocks, attempt history), Resources, Data, and Settings. Command palette: Ctrl+K. Light and dark themes.
 - **Server-side sessions:** practice and exam sessions persist on the server — a reload resumes where you stopped; examination timing is validated server-side; results reveal only after submit.
 - **Performance:** versioned content packs make steady-state boots write-free; the application shell loads a ~5 KB bootstrap instead of the former 211 KB payload.
-- **Data architecture:** SQLite schema v4 (additive) with a pre-upgrade safety copy `rainforce.sqlite.pre-2.0.bak`; backup format v3 (superset; imports v1/v2/v3).
+- **Data architecture:** the current SQLite schema is v8, evolved additively from schema v1; the current backup format is v5 and imports legacy formats v1–v4.
 - **19-day plan:** two section anchors every day, 20 new vocabulary words daily, revision, and no clock-based appointments.
 - **Two lesson pages per topic:** Foundation + Intermediate, then Advanced + Complete Revision. All four official Math and all four Reading & Writing domains are represented.
 - **Desmos mini-course:** nine small lessons from interface basics to functions, intersections, inequalities, transformations, regression, and calculator decisions.
@@ -104,9 +108,9 @@ Default database path:
 ~/.local/share/rainforce/rainforce.sqlite
 ```
 
-You can override the data root with `XDG_DATA_HOME` or set an exact path with `RAINFORCE_DB_PATH` for testing. `SAT_DB_PATH` remains a compatibility alias for existing local setups. SQLite write-ahead logging (WAL) and foreign-key enforcement are enabled by the Bun SQLite driver. Database migrations are versioned in `schema_migrations` — the current schema version is reported by Data → Inspect (single source; v7 as of 2.1.4 adds the immutable verdict records). JSON backup format is independently versioned: the export container is `schemaVersion: 4` with `payload.schema.version` 5, now carrying the verdict records too. Version 2 added inactive-task history and typed IELTS assessment tables; version 3 added resource references and planned/completed/reviewed activity state. Version 4 (Rainforce 2.0) adds content packs, the campaign table, practice/exam sessions, SRS vocabulary columns, lesson-read tracking, FTS search, and supporting indexes — all additive. Before major upgrades (v4, the v6 evidence stream, the v7 verdict records) the installer/migrator takes a one-time WAL-checkpointed copy of the database (`rainforce.sqlite.pre-2.0.bak`, `rainforce.sqlite.pre-2.1.2.bak`, `rainforce.sqlite.pre-2.1.4.bak` — never auto-deleted) and verifies it with `integrity_check`. Existing SAT/IELTS progress is fully retained.
+You can override the data root with `XDG_DATA_HOME` or set an exact path with `RAINFORCE_DB_PATH` for testing. `SAT_DB_PATH` remains a compatibility alias for existing local setups. SQLite write-ahead logging (WAL) and foreign-key enforcement are enabled by the Bun SQLite driver. Database migrations are versioned in `schema_migrations`; the current schema is v8 and is reported by Data → Inspect. JSON backup format is independently versioned: exports use `schemaVersion: 5` and `payload.schema.version: 5`, carrying the evidence stream, projections, and verdict records. Historical migrations added inactive-task history and IELTS tables (v2), resources and activity state (v3), then content packs, campaign data, practice/exam sessions, SRS, lesson-read tracking, and FTS search (v4). The v7 migration added immutable verdict records; v8 re-anchors legacy campaign dates. Before major upgrades, the installer/migrator takes WAL-checkpointed safety copies (`rainforce.sqlite.pre-2.0.bak`, `rainforce.sqlite.pre-2.1.2.bak`, `rainforce.sqlite.pre-2.1.4.bak`, `rainforce.sqlite.pre-2.1.5.bak` — never auto-deleted) and verifies them with `integrity_check`. Existing SAT/IELTS progress is preserved.
 
-Use **Data → Export backup** to download a JSON backup (container format v4). It includes task completion, attempts, vocabulary review status and SRS state, revision queue, SAT mock scores, settings, resume position, practice/exam session history, all IELTS assessment records (component bands, criterion bands, source references, feedback), and the verdict records. Importing a backup replaces the saved study progress with the data in that file. Legacy version 1 (SAT-only), version 2 (SAT + IELTS), and version 3 backups remain importable; older imports leave the newer tables and columns at their defaults. Keep one backup outside the project folder. Backups are local and are never uploaded.
+Use **Data → Export backup** to download a JSON backup (format v5). It includes task completion, attempts, vocabulary review history and SRS state, revision queue, SAT mock scores, settings, resume position, practice/exam sessions, IELTS assessments and criterion bands, the evidence stream, derived projections, day-plan snapshots, and verdict records. Importing a backup replaces saved study progress with the data in that file. Legacy formats v1–v4 remain importable; older imports leave newer tables and columns at their defaults. Keep one backup outside the project folder. Backups are local and are never uploaded.
 
 The HTML, JavaScript, CSS, and lesson source are application files. Checking a task only updates SQLite rows; it does not rewrite the source code.
 
@@ -149,7 +153,7 @@ The server and acceptance tests run on Bun only. The backend uses `Bun.serve` an
 - The timed module simulator uses the official question count and module time, but its questions are app-authored and fixed-pool. It is not an adaptive second module.
 - The supplied Google Drive folder could not be opened through available browser access. No claims are made about its contents. A ZIP export or the relevant files are needed to inspect it.
 - The sample HTML described in the prompt was not attached. The build therefore uses the master prompt and the verified resource links, not an absent sample design.
-- Legacy version 1 JSON backups do not contain IELTS records. Version 2 backups include the complete SAT + IELTS study record; version 3 additionally carries practice sessions and SRS state. All remain fully local.
+- Legacy backup v1 does not contain IELTS records. V2 adds IELTS; v3 adds practice sessions and SRS state; v5 carries the evidence stream and derived records. Legacy formats remain fully local and importable.
 - Offline service-worker caching keeps the application shell and previously loaded GET content available where the browser supports it. Writes require the local server to be running; failed writes are displayed rather than silently accepted.
 - Application startup and the systemd unit are documented and generated by the installer, but this build environment is not the learner's Omarchy machine. The service must be installed and smoke-tested on that machine once copied there.
 

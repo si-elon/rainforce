@@ -1,8 +1,8 @@
-// Rainforce 2.1 acceptance suite. Covers the 1.2.2 behavioral contract
+// Rainforce acceptance suite. Covers the 1.2.2 behavioral contract
 // (fixed calendar, protected checkpoints, IELTS CRUD, migrations, backup
 // round-trip, restart persistence, reset) plus the 2.0 gates: slim bootstrap,
 // zero-write steady-state boot, server-side sessions with authoritative exam
-// timing, SRS v2, FTS search, mistake library, backup v3, legacy redirects,
+// timing, SRS v2, FTS search, mistake library, backup v5, legacy redirects,
 // and the v3->v5 migration fixture with pre-upgrade backup.
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -538,17 +538,17 @@ try {
   assert.equal((await req(`/api/ielts/assessments/${writing2.data.assessment.id}`,'DELETE')).status,200);
   const separated=(await req('/api/bootstrap')).data;assert.equal(separated.counters.mocks[0].total_score,1590);assert.equal((await req('/api/ielts/assessments')).data.assessments.length,5);
 
-  // -------------------------------------------------------- backup v3 round-trip
+  // -------------------------------------------------------- backup v5 round-trip
   const backup=(await req('/api/export')).data;
   assert.equal(backup.schemaVersion,5,'backup format is v5 (evidence-stream superset)');
   assert.ok(backup.tables.attempts.length>=3);assert.ok(backup.tables.revision_queue.length>=1);
-  assert.equal(backup.tables.ielts_assessments.length,5,'v3 backup includes every IELTS assessment');
-  assert.ok(backup.tables.ielts_assessment_scores.length>=8,'v3 backup includes IELTS component scores');
-  assert.ok(backup.tables.ielts_criterion_scores.length>=4,'v3 backup includes saved criterion scores');
-  assert.ok(backup.tables.ielts_criterion_scores.some(score=>score.criterion_key==='task-achievement'),'v3 backup retains the saved Writing Task 1 criterion labels');
-  assert.ok(backup.tables.practice_sessions.length>=2,'v3 backup carries practice sessions');
-  assert.ok(backup.tables.campaign.length===1&&backup.tables.campaign[0].start_date==='2026-12-19','v3 backup carries the campaign configuration');
-  assert.ok(backup.tables.vocabulary.some(v=>v.ease===2.5),'v3 backup carries SRS state');
+  assert.equal(backup.tables.ielts_assessments.length,5,'v5 backup includes every IELTS assessment');
+  assert.ok(backup.tables.ielts_assessment_scores.length>=8,'v5 backup includes IELTS component scores');
+  assert.ok(backup.tables.ielts_criterion_scores.length>=4,'v5 backup includes saved criterion scores');
+  assert.ok(backup.tables.ielts_criterion_scores.some(score=>score.criterion_key==='task-achievement'),'v5 backup retains the saved Writing Task 1 criterion labels');
+  assert.ok(backup.tables.practice_sessions.length>=2,'v5 backup carries practice sessions');
+  assert.ok(backup.tables.campaign.length===1&&backup.tables.campaign[0].start_date==='2026-12-19','v5 backup carries the campaign configuration');
+  assert.ok(backup.tables.vocabulary.some(v=>v.ease===2.5),'v5 backup carries SRS state');
   const legacyBackup={schemaVersion:1,tables:Object.fromEntries(Object.entries(backup.tables).filter(([name])=>!name.startsWith('ielts_')&&!['content_packs','campaign','practice_sessions','session_attempts'].includes(name)))};
   assert.equal((await req('/api/import','POST',{schemaVersion:2,tables:{...backup.tables,ielts_assessments:undefined}})).status,400,'incomplete version 2 backups are rejected');
   const v2ShapedBackup={schemaVersion:2,tables:Object.fromEntries(Object.entries(backup.tables).filter(([name])=>!['content_packs','campaign','practice_sessions','session_attempts'].includes(name)))};
@@ -557,6 +557,9 @@ try {
   assert.match(appAsset,/Rainforce/,'the bundle references the application');
   // ULT-001: the build injects the package version; no fallback string ships.
   assert.ok(appAsset.includes(pkg.version),'the client bundle carries the injected package version');
+  assert.match(appAsset,/Rainforce v\$\{[^}]+\} · local-first/,'the app shell prefixes its injected version with the product name');
+  assert.ok(appAsset.includes(`Export (format v${backup.schemaVersion})`),'the export label matches the current backup format');
+  assert.ok(appAsset.includes('Import (v1/v2/v3/v4/v5)'),'the import label lists all supported backup formats');
   assert.ok(!appAsset.includes(`||"${pkg.version}"`),'the bundle has no version fallback string');
   const styleAsset=await (await fetch(`${base}/assets/styles.css`)).text();
   assert.match(styleAsset,/--navy|--canvas/,'stylesheet is token-driven');
@@ -579,7 +582,7 @@ try {
   assert.equal(afterLegacyImport.length,6,'legacy v1 import does not erase IELTS records');
   assert.ok(afterLegacyImport.some(record=>record.title==='Added after backup'),'legacy v1 import preserves newer IELTS assessment');
   assert.equal((await req('/api/import','POST',v2ShapedBackup)).status,200,'version 2 backup remains importable');
-  assert.equal((await req('/api/import','POST',backup)).status,200,'v3 backup imports');
+  assert.equal((await req('/api/import','POST',backup)).status,200,'v5 backup imports');
   const restored=(await req('/api/bootstrap')).data;
   assert.ok(restored.counters.attempts.total>=3,'backup import restores attempts');
   const restoredIelts=(await req('/api/ielts/assessments')).data.assessments;
@@ -1386,7 +1389,7 @@ try {
     mig.close();
   }
 
-  console.log('\nPASS: Rainforce 0.1.0 fixed-sequence acceptance, 111 original SAT practice questions, Mission Control completion, no-preemption gates for missed checkpoints/reviews/deviations, stale-snapshot filtering, immutable campaign settings across backup import, IELTS integration, evidence and persistence, build/route/content consistency, migrations, privacy boundaries, and regressions.');
+  console.log(`\nPASS: Rainforce ${pkg.version} fixed-sequence acceptance, 111 original SAT practice questions, Mission Control completion, no-preemption gates for missed checkpoints/reviews/deviations, stale-snapshot filtering, immutable campaign settings across backup import, IELTS integration, evidence and persistence, build/route/content consistency, migrations, privacy boundaries, and regressions.`);
 } catch(error) {
   console.error('\nFAIL:',error);process.exitCode=1;
 } finally {

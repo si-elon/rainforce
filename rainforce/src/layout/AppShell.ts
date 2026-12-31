@@ -132,7 +132,7 @@ export function AppShell({ page }: { page: any }) {
             </button>`)}
         </div>`)}
       <div style=${"margin-top:auto"} class="row small muted">
-        <span>v${APP_VERSION} · local-first</span>
+        <span>Rainforce v${APP_VERSION} · local-first</span>
       </div>
     </aside>
     ${navOpen.value ? html`<button class="nav-scrim" aria-label="Close navigation" onClick=${() => (navOpen.value = false)}></button>` : null}

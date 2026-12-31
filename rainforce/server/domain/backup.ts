@@ -1,4 +1,4 @@
-// Backup engine: export format v3 (superset), import accepting v1/v2/v3,
+// Backup engine: export format v5 (superset), import accepting v1 through v5,
 // reset gated exactly as in 1.2.2. Replace semantics are documented and the
 // client shows a preview summary before confirming.
 import { now } from "../http/respond.ts";

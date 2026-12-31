@@ -193,6 +193,11 @@ function versionSingleSource(): { files: number; pkg: string } {
   if (!currentReleaseHeadingMatches(pkg, rootReadme)) {
     failures.push(`README.md: current release heading must match package.json version ${pkg}`);
   }
+  const appReadmePath = join(import.meta.dir, "..", "README.md");
+  const appReadme = readFileSync(appReadmePath, "utf8");
+  if (!currentReleaseHeadingMatches(pkg, appReadme)) {
+    failures.push(`rainforce/README.md: current release heading must match package.json version ${pkg}`);
+  }
   let files = 0;
   for (const f of docFiles) {
     let text: string;

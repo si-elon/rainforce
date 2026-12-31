@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-RELEASE_ASSETS="https://github.com/si-priam/reinforce/releases/latest/download"
+RELEASE_ASSETS="https://github.com/si-elon/rainforce-1.0/releases/latest/download"
 APP_DIR="$HOME/.local/opt/rainforce"
 SERVICE="rainforce.service"
 LEGACY_SERVICE="sat-command-center.service"

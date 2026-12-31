@@ -1,8 +1,8 @@
 # Rainforce 1.0
 
-This repository is named **Rainforce 1.0** and contains a standalone source snapshot of the Rainforce app. The packaged app version is **2.1.6.3**, single-sourced in [`rainforce/package.json`](rainforce/package.json); the repository name does not change the app version. Rainforce is a local-first SAT + IELTS Academic learning system for Linux desktops. Both learning tracks run in one application and one local database.
+This repository is named **Rainforce 1.0**. Rainforce is a local-first SAT + IELTS Academic learning system for Linux desktops. Both learning tracks run in one application and one local database.
 
-## Current release: Rainforce 2.1.6.3
+## Current release: Rainforce 0.1.0
 
 - Simplifies Mission Control around the next fixed scheduled task and its block-completion flow.
 - Keeps the campaign calendar, targets, daily workload, sequence, quotas, and checkpoint positions fixed. Missed work is marked without shifting later work or creating catch-up scheduling.
@@ -19,7 +19,7 @@ this README describes only the current release.
 Run this single command in a terminal on Omarchy or another Linux desktop with a logged-in systemd user session:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/si-priam/reinforce/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce-1.0/main/scripts/install.sh | bash
 ```
 
 The installer:
@@ -35,7 +35,7 @@ Bun is a shared development runtime. Rainforce does not claim ownership of it an
 Run this command and confirm when prompted:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/si-priam/reinforce/main/scripts/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce-1.0/main/scripts/uninstall.sh | bash
 ```
 
 This removes the Rainforce application and its service, plus both the current study database and the preserved legacy database backup. **Bun is always kept**, whether it was already installed or Rainforce installed it. Other applications and development tools are not touched.

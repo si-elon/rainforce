@@ -2,7 +2,7 @@
 
 A private, local-first Rainforce SAT + IELTS Academic learning application. It keeps SAT and IELTS Academic in one application, with guided IELTS lessons, fixed missions, official/partner external practice links, resource references, and manual assessment tracking alongside the existing SAT curriculum, vocabulary, revision, analytics, and local persistence. The 2.x engine line (the Mission Control re-conception build) has landed real learner-facing capability across its slices — score entry, baseline capture, honest timing, the daily ledger, the campaign verdict, and IELTS poka-yoke — with every existing study record preserved. The current package version is single-sourced in [`package.json`](package.json).
 
-## What is new in 2.1.6.3
+## What is new in 0.1.0
 
 - **Fixed daily loop:** Mission Control starts only the next scheduled block; closing it records task completion. Due reviews, open deviations, missed checkpoints, and recovery signals no longer preempt or re-derive the fixed sequence. Older snapshots are filtered so stale adaptive blocks cannot return after upgrade or backup restore.
 - **Missed work stays missed:** the calendar continues on its original day; missed tasks are marked on the Plan timeline and are never carried forward. Campaign dates, daily target, score goals, and checkpoint positions are locked to the versioned campaign.
@@ -70,10 +70,10 @@ The server binds to `127.0.0.1` only, on port `4173` by default. It is not expos
 Run this single command from a terminal in your logged-in Omarchy desktop session:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/si-priam/reinforce/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce-1.0/main/scripts/install.sh | bash
 ```
 
-The release installer at `scripts/install.sh` downloads and verifies the latest Rainforce archive from `si-priam/reinforce`, builds the app, installs and enables a user-level systemd service, starts it, checks the local health endpoint, and opens the app in your browser when `xdg-open` is available. It installs Bun into your user account when needed. It does not use `sudo`, create a cloud account, or expose the app outside `127.0.0.1`.
+The release installer at `scripts/install.sh` downloads and verifies the latest Rainforce archive from `si-elon/rainforce-1.0`, builds the app, installs and enables a user-level systemd service, starts it, checks the local health endpoint, and opens the app in your browser when `xdg-open` is available. It installs Bun into your user account when needed. It does not use `sudo`, create a cloud account, or expose the app outside `127.0.0.1`.
 
 Open **http://127.0.0.1:4173**. Add the address as a bookmark or New Tab shortcut. The same command can be rerun later to update the application; your SQLite database is stored separately and is not reset. To completely remove Rainforce and its stored study data, use the repository-level uninstaller shown in the root README.
 

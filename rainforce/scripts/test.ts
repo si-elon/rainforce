@@ -1386,7 +1386,7 @@ try {
     mig.close();
   }
 
-  console.log('\nPASS: Rainforce 2.1.6.3 fixed-sequence acceptance, 111 original SAT practice questions, Mission Control completion, no-preemption gates for missed checkpoints/reviews/deviations, stale-snapshot filtering, immutable campaign settings across backup import, IELTS integration, evidence and persistence, build/route/content consistency, migrations, privacy boundaries, and regressions.');
+  console.log('\nPASS: Rainforce 0.1.0 fixed-sequence acceptance, 111 original SAT practice questions, Mission Control completion, no-preemption gates for missed checkpoints/reviews/deviations, stale-snapshot filtering, immutable campaign settings across backup import, IELTS integration, evidence and persistence, build/route/content consistency, migrations, privacy boundaries, and regressions.');
 } catch(error) {
   console.error('\nFAIL:',error);process.exitCode=1;
 } finally {

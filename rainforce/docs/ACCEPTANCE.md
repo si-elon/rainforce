@@ -1,4 +1,4 @@
-# Acceptance test record — Rainforce 2.1.6.3
+# Acceptance test record — Rainforce 0.1.0
 
 Run `./scripts/test.sh` in this directory. The script builds the client bundle,
 exercises the previous-installation → Rainforce database migration on an

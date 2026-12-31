@@ -19,10 +19,19 @@ const shuffle = <T>(list: T[]): T[] => {
   return out;
 };
 
+export const orderByRequestedIds = <T extends { id: string }>(rows: T[], ids: string[]): T[] => {
+  const position = new Map<string, number>();
+  ids.forEach((id, index) => {
+    if (!position.has(id)) position.set(id, index);
+  });
+  return rows.sort((a, b) => (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity));
+};
+
 const questionCards = (db: any, ids: string[], mode: "learning" | "exam") =>
-  (db.prepare(`SELECT q.*, t.title AS topic_title, t.domain AS topic_domain, t.subject FROM questions q JOIN topics t ON t.id=q.topic_id WHERE q.id IN (${ids.map(() => "?").join(",")})`).all(...ids) as any[])
-  .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
-  .map((q) => mode === "learning"
+  orderByRequestedIds(
+    db.prepare(`SELECT q.*, t.title AS topic_title, t.domain AS topic_domain, t.subject FROM questions q JOIN topics t ON t.id=q.topic_id WHERE q.id IN (${ids.map(() => "?").join(",")})`).all(...ids) as any[],
+    ids,
+  ).map((q) => mode === "learning"
     ? { id: q.id, topicId: q.topic_id, topicTitle: q.topic_title, domain: q.topic_domain, subject: q.subject, difficulty: q.difficulty,
         stem: q.stem, passage: q.passage || null, questionType: q.question_type, choices: JSON.parse(q.choices_json),
         hints: JSON.parse(q.hints_json), seconds: q.seconds }
@@ -38,9 +47,9 @@ export const createSession = (db: any, body: any) => {
   let examState: string | null = null;
 
   if (Array.isArray(body.questionIds) && body.questionIds.length) {
-    ids = body.questionIds.map((q: any) => String(q));
-    const real = (db.prepare(`SELECT id FROM questions WHERE id IN (${ids.map(() => "?").join(",")})`).all(...ids) as any[]).map((r) => r.id);
-    ids = ids.filter((id) => real.includes(id));
+    ids = [...new Set(body.questionIds.map((q: any) => String(q)))];
+    const real = new Set((db.prepare(`SELECT id FROM questions WHERE id IN (${ids.map(() => "?").join(",")})`).all(...ids) as any[]).map((r) => r.id));
+    ids = ids.filter((id) => real.has(id));
     if (!ids.length) return { error: "No valid questions were selected.", status: 400 as const } as const;
     if (mode === "exam") {
       const minutes = Number(body.examMinutes);
@@ -159,13 +168,16 @@ export const finishSession = (db: any, id: number) => {
   if (!session) return { error: "Practice session not found.", status: 404 as const } as const;
   if (session.finished_at) return { error: "This session is already finished.", status: 400 as const } as const;
   const ids: string[] = JSON.parse(session.question_ids_json);
-  const links = (db.prepare("SELECT attempt_id,question_id FROM session_attempts WHERE session_id=? ORDER BY id").all(id) as any[]);
-  const attemptIds = links.map((l) => l.attempt_id);
-  const attempts = attemptIds.length
-    ? (db.prepare(`SELECT a.*,q.stem,q.choices_json,q.answer_index,q.explanation,q.question_type,q.difficulty FROM attempts a JOIN questions q ON q.id=a.question_id WHERE a.id IN (${attemptIds.map(() => "?").join(",")})`).all(...attemptIds) as any[])
-    : [];
+  const attempts = db.prepare(`SELECT a.*,q.stem,q.choices_json,q.answer_index,q.explanation,q.question_type,q.difficulty
+      FROM session_attempts sa JOIN attempts a ON a.id=sa.attempt_id
+      JOIN questions q ON q.id=a.question_id
+      WHERE sa.session_id=? ORDER BY sa.id`).all(id) as any[];
+  const attemptByQuestion = new Map<string, any>();
+  for (const attempt of attempts) {
+    if (!attemptByQuestion.has(attempt.question_id)) attemptByQuestion.set(attempt.question_id, attempt);
+  }
   const perQuestion = ids.map((qid) => {
-    const attempt = attempts.find((a) => a.question_id === qid);
+    const attempt = attemptByQuestion.get(qid);
     if (!attempt) return { questionId: qid, answered: false };
     return {
       questionId: qid, answered: true, selectedAnswer: attempt.selected_answer, correct: Boolean(attempt.correct),

@@ -51,11 +51,8 @@ systemctl --user stop "$SERVICE" >/dev/null 2>&1 || true
 step "Installing application files. Your database is stored separately."
 tar -xJf "$TMP/app.tar.xz" -C "$APP_DIR"
 [[ -f "$APP_DIR/server/index.ts" ]] || fail "The Rainforce application source is missing from the archive."
+[[ -s "$APP_DIR/public/assets/app.js" && -s "$APP_DIR/public/assets/styles.css" ]] || fail "The Rainforce release archive is missing its prebuilt browser assets."
 bash "$APP_DIR/scripts/migrate-data.sh" || fail "The Rainforce database migration failed."
-
-step "Building Rainforce."
-cd "$APP_DIR"
-"$BUN_BIN" run build
 
 step "Installing and starting the Rainforce user service."
 cat > "$HOME/.config/systemd/user/$SERVICE" <<UNIT

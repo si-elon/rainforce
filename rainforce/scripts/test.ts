@@ -14,6 +14,7 @@ import { Database } from "bun:sqlite";
 import { resolveLegacyPath, LEGACY_REDIRECTS } from "../src/shared/redirects.ts";
 import { ROUTES } from "../src/shared/routes.ts";
 import { nextVocabState, nextTopicInterval } from "../src/shared/srs.ts";
+import { orderByRequestedIds } from "../server/domain/sessions.ts";
 
 // Version single-source (ULT-001): package.json is the only place the version
 // is written; the server bootstrap and the client bundle must both carry it.
@@ -65,6 +66,51 @@ try {
     assert.equal(cap.ease,2.8,'ease ceiling is respected');
     assert.ok(nextTopicInterval(2,'known')===4 && nextTopicInterval(4,'known')===7 && nextTopicInterval(7,'known')===14 && nextTopicInterval(14,'known')===21 && nextTopicInterval(21,'known')===21,'topic ladder 2-4-7-14-21');
     assert.equal(nextTopicInterval(7,'missed'),1,'missed topic resets to 1 day');
+
+    for (let easeHundredths=130;easeHundredths<=280;easeHundredths+=5) {
+      for (let reps=0;reps<=12;reps++) {
+        for (const intervalDays of [0,0.25,1,3,7,30,90,180,240]) {
+          const state={ease:easeHundredths/100,reps,lapse:3,intervalDays};
+          const known=nextVocabState(state,'known');
+          assert.ok(known.ease>=state.ease&&known.ease<=2.8&&known.intervalDays>0&&known.intervalDays<=180,'known review preserves bounded ease and interval');
+          assert.equal(known.reps,reps+1);assert.equal(known.lapse,state.lapse);
+          const unsure=nextVocabState(state,'unsure');
+          assert.equal(unsure.intervalDays,1);assert.equal(unsure.reps,reps);assert.equal(unsure.lapse,state.lapse);
+          assert.ok(unsure.ease>=1.3&&unsure.ease<=state.ease,'unsure review never drops below the ease floor');
+          const missed=nextVocabState(state,'missed');
+          assert.equal(missed.intervalDays,0.25);assert.equal(missed.reps,0);assert.equal(missed.lapse,state.lapse+1);
+          assert.ok(missed.ease>=1.3&&missed.ease<=state.ease,'missed review resets reps and preserves the ease floor');
+        }
+      }
+    }
+
+    for(let current=0;current<=40;current++) {
+      const known=nextTopicInterval(current,'known');
+      assert.ok([2,4,7,14,21].includes(known),'known topic review stays on the bounded interval ladder');
+      assert.ok(known>=Math.min(current,21),'known topic review does not shorten a valid interval');
+      assert.ok([1,2].includes(nextTopicInterval(current,'unsure')),'unsure topic review stays within its short interval');
+      assert.equal(nextTopicInterval(current,'missed'),1,'missed topic review resets to one day');
+    }
+  }
+
+  // ------------------------------------ requested-question order properties
+  {
+    let seed=0x5eed;
+    const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed;};
+    for(let size=1;size<=128;size++) {
+      const expected=Array.from({length:size},(_,i)=>`q${i}`);
+      const requested=[...expected];
+      for(let i=requested.length-1;i>0;i--) {
+        const j=random()%(i+1);
+        [requested[i],requested[j]]=[requested[j],requested[i]];
+      }
+      const rows=[...expected].map(id=>({id}));
+      for(let i=rows.length-1;i>0;i--) {
+        const j=random()%(i+1);
+        [rows[i],rows[j]]=[rows[j],rows[i]];
+      }
+      assert.deepEqual(orderByRequestedIds(rows,requested).map(row=>row.id),requested,'question cards always retain requested order');
+    }
   }
 
   // ------------------------------------------------------- redirect map units
@@ -1340,6 +1386,21 @@ try {
     const both=sessions.createSession(db,{mode:'learning',filters:{topics:[mathTopic.id,rwTopic.id]},size:8});
     const topics=new Set(((both as any).questions||[]).map((q:any)=>q.topicId));
     assert.ok(topics.has(mathTopic.id)&&topics.has(rwTopic.id),'the ?math=…&reading=… link produces a mixed set from both topics');
+    const selected=(db.prepare("SELECT id FROM questions ORDER BY id LIMIT 2").all() as any[]).map((q:any)=>String(q.id));
+    const duplicateSelection=sessions.createSession(db,{mode:'learning',questionIds:[selected[1],selected[0],selected[1],'invalid-question']}) as any;
+    assert.deepEqual(duplicateSelection.questions.map((q:any)=>q.id),[selected[1],selected[0]],'custom sessions preserve order, ignore invalid ids, and collapse duplicates');
+    const largeHistory=sessions.createSession(db,{mode:'learning',questionIds:[selected[0]]}) as any;
+    const insertAttempt=db.prepare("INSERT INTO attempts(question_id,topic_id,selected_answer,correct,mode,time_ms,confidence,created_at) VALUES(?,?,?,1,'learning',1000,NULL,?)");
+    const insertLink=db.prepare("INSERT INTO session_attempts(session_id,attempt_id,question_id,answered_at) VALUES(?,?,?,?)");
+    db.transaction(()=>{
+      for(let i=0;i<1100;i++) {
+        const result=insertAttempt.run(selected[0],mathTopic.id,String(i),new Date().toISOString());
+        insertLink.run(largeHistory.sessionId,Number(result.lastInsertRowid),selected[0],new Date().toISOString());
+      }
+    })();
+    const finishedLarge=sessions.finishSession(db,largeHistory.sessionId) as any;
+    assert.equal(finishedLarge.summary.totalSeconds,1100,'finish can summarize histories beyond SQLite placeholder limits');
+    assert.equal(finishedLarge.questions[0].selectedAnswer,'0','per-question summary uses the earliest submitted answer');
     // Lesson progress and mastery effects are separated from task completion;
     // the server route applies mastery when Mission Control closes the block.
     const lessonTopic=db.prepare("SELECT id FROM topics WHERE subject='Math' LIMIT 1").get() as any;

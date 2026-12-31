@@ -77,7 +77,7 @@ Run this single command from a terminal in your logged-in Omarchy desktop sessio
 curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/install.sh | bash
 ```
 
-The release installer at `scripts/install.sh` downloads and verifies the latest Rainforce archive from `si-elon/rainforce`, builds the app, installs and enables a user-level systemd service, starts it, checks the local health endpoint, and opens the app in your browser when `xdg-open` is available. It installs Bun into your user account when needed. It does not use `sudo`, create a cloud account, or expose the app outside `127.0.0.1`.
+The release installer at `scripts/install.sh` downloads and verifies the latest prebuilt Rainforce archive from `si-elon/rainforce`, installs and enables a user-level systemd service, starts it, checks the local health endpoint, and opens the app in your browser when `xdg-open` is available. It does not rebuild browser assets or install build-time JavaScript packages. It installs Bun into your user account when needed. It does not use `sudo`, create a cloud account, or expose the app outside `127.0.0.1`.
 
 Open **http://127.0.0.1:4173**. Add the address as a bookmark or New Tab shortcut. The same command can be rerun later to update the application; your SQLite database is stored separately and is not reset. To completely remove Rainforce and its stored study data, use the repository-level uninstaller shown in the root README.
 

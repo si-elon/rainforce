@@ -24,8 +24,7 @@ curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/inst
 
 The installer:
 - Uses your existing Bun installation when available, or installs Bun in your user account if it is missing.
-- Downloads the latest versioned GitHub Release archive and verifies its SHA-256 checksum.
-- Builds Rainforce and installs or updates its user-level systemd service.
+- Downloads the latest prebuilt GitHub Release archive, verifies its SHA-256 checksum, and installs or updates its user-level systemd service without rebuilding browser assets.
 - Starts the app, checks its health endpoint, and opens your browser.
 
 Bun is a shared development runtime. Rainforce does not claim ownership of it and its uninstaller never removes or modifies Bun.

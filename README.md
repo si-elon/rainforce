@@ -1,6 +1,6 @@
-# Rainforce 1.0
+# Rainforce
 
-This repository is named **Rainforce 1.0**. Rainforce is a local-first SAT + IELTS Academic learning system for Linux desktops. Both learning tracks run in one application and one local database.
+This repository is named **Rainforce**. Rainforce is a local-first SAT + IELTS Academic learning system for Linux desktops. Both learning tracks run in one application and one local database.
 
 ## Current release: Rainforce 0.1.0
 
@@ -19,7 +19,7 @@ this README describes only the current release.
 Run this single command in a terminal on Omarchy or another Linux desktop with a logged-in systemd user session:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce-1.0/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/install.sh | bash
 ```
 
 The installer:
@@ -35,7 +35,7 @@ Bun is a shared development runtime. Rainforce does not claim ownership of it an
 Run this command and confirm when prompted:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce-1.0/main/scripts/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/uninstall.sh | bash
 ```
 
 This removes the Rainforce application and its service, plus both the current study database and the preserved legacy database backup. **Bun is always kept**, whether it was already installed or Rainforce installed it. Other applications and development tools are not touched.

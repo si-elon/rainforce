@@ -9,7 +9,7 @@ case "$ACTION" in
   restart) systemctl --user restart "$SERVICE" ;;
   status) systemctl --user status "$SERVICE" --no-pager ;;
   update)
-    curl -fsSL "https://raw.githubusercontent.com/si-elon/rainforce-1.0/main/scripts/install.sh" | bash
+    curl -fsSL "https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/install.sh" | bash
     echo "Updated Rainforce. SQLite data was preserved."
     ;;
   logs) journalctl --user -u "$SERVICE" -n 100 --no-pager ;;

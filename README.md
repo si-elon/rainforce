@@ -1,6 +1,6 @@
-# Rainforce
+# Rainforce 1.0
 
-Rainforce is a local-first SAT + IELTS Academic learning system for Linux desktops. Both learning tracks run in one application and one local database. The current package version is single-sourced in [`rainforce/package.json`](rainforce/package.json) — the build injects it into the app, and the CI consistency gate fails any doc that claims a different one.
+This repository is named **Rainforce 1.0** and contains a standalone source snapshot of the Rainforce app. The packaged app version is **2.1.6.3**, single-sourced in [`rainforce/package.json`](rainforce/package.json); the repository name does not change the app version. Rainforce is a local-first SAT + IELTS Academic learning system for Linux desktops. Both learning tracks run in one application and one local database.
 
 ## Current release: Rainforce 2.1.6.3
 

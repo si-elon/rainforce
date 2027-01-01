@@ -1,0 +1,46 @@
+name: Rainforce Container CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate environment contract
+        run: test -f .env.example
+      - name: Test Go API
+        working-directory: backend
+        run: |
+          go mod download
+          go test ./...
+          go vet ./...
+      - name: Build Astro frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Start unified stack
+        run: |
+          cp .env.example .env
+          docker compose config
+          docker compose up -d --build
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4321/ >/dev/null && curl -fsS http://127.0.0.1:8080/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs
+          exit 1

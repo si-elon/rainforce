@@ -1,0 +1,46 @@
+---
+const publicAppUrl = process.env.PUBLIC_APP_URL || "";
+const publicApiUrl = process.env.PUBLIC_GO_API_URL || "";
+const apiInternalUrl = process.env.API_INTERNAL_URL || "http://api:8080";
+
+if (Astro.url.pathname.startsWith("/api/")) {
+  const target = new URL(`${Astro.url.pathname}${Astro.url.search}`, apiInternalUrl);
+  const headers = new Headers();
+  const contentType = Astro.request.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+  const body = ["GET", "HEAD"].includes(Astro.request.method)
+    ? undefined
+    : await Astro.request.arrayBuffer();
+  const upstream = await fetch(target, {
+    method: Astro.request.method,
+    headers,
+    body,
+  });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: upstream.headers,
+  });
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f5f7" />
+    <meta name="description" content="Rainforce is a SAT and IELTS Academic learning system." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <title>Rainforce · SAT + IELTS Learning</title>
+  </head>
+  <body>
+    <script is:inline define:vars={{ publicApiUrl, publicAppUrl }}>
+      window.__RAINFORCE_API_URL__ = publicApiUrl;
+      window.__RAINFORCE_APP_URL__ = publicAppUrl;
+    </script>
+    <div id="app"><div class="boot-screen"><div class="boot-mark">R</div><p>Opening Rainforce…</p></div></div>
+    <div id="toast-root" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

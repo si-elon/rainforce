@@ -1,53 +1,41 @@
 # Rainforce
 
-This repository is named **Rainforce**. Rainforce is a local-first SAT + IELTS Academic learning system for Linux desktops. Both learning tracks run in one application and one local database.
+Rainforce is a SAT and IELTS Academic learning application deployed as one unified Docker Compose stack:
 
-## Current release: Rainforce 0.1.0
+- Astro 7.5.8 frontend
+- Go 1.27.5 API
+- PostgreSQL 19.0
 
-- Simplifies Mission Control around the next fixed scheduled task and its block-completion flow.
-- Keeps the campaign calendar, targets, daily workload, sequence, quotas, and checkpoint positions fixed. Missed work is marked without shifting later work or creating catch-up scheduling.
-- Protects the canonical sequence from out-of-order task completion, missed checkpoint preemption, stale queued snapshots, backup imports, and content-pack upgrades while preserving learner progress.
-- Adds original SAT Reading and Writing practice and skill-specific IELTS practice-resource links.
-- CI verifies the fixed sequence, backup/import behavior, local-data persistence, content consistency, accessibility, and write-free steady-state startup.
+The frontend and API containers are stateless. PostgreSQL persists in the `rainforce_postgres_data` named volume.
 
-Update this section in the same change as `rainforce/package.json` for each
-release. GitHub Releases retain their individual version archives and notes;
-this README describes only the current release.
-
-## Install or update
-
-Run this single command in a terminal on Omarchy or another Linux desktop with a logged-in systemd user session:
+## Local testing
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/install.sh | bash
+cp .env.example .env
+docker compose config
+docker compose up --build
 ```
 
-The installer:
-- Uses your existing Bun installation when available, or installs Bun in your user account if it is missing.
-- Downloads the latest prebuilt GitHub Release archive, verifies its SHA-256 checksum, and installs or updates its user-level systemd service without rebuilding browser assets.
-- Starts the app, checks its health endpoint, and opens your browser.
+Open:
 
-Bun is a shared development runtime. Rainforce does not claim ownership of it and its uninstaller never removes or modifies Bun.
+- Application: `http://localhost:4321`
+- API: `http://localhost:8080`
+- Health: `http://localhost:8080/api/health`
 
-## Completely uninstall Rainforce
-
-Run this command and confirm when prompted:
+Stop the stack without deleting study data:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/uninstall.sh | bash
+docker compose down
 ```
 
-This removes the Rainforce application and its service, plus both the current study database and the preserved legacy database backup. **Bun is always kept**, whether it was already installed or Rainforce installed it. Other applications and development tools are not touched.
+The following command permanently deletes PostgreSQL data:
 
-**Warning:** Uninstalling deletes all locally stored Rainforce study progress and database contents. Back up the database first if you may want it later.
+```bash
+docker compose down -v
+```
 
-## Local paths
+## Coolify deployment
 
-- **App:** http://127.0.0.1:4173
-- **Application source:** ~/.local/opt/rainforce
-- **SQLite study data:** ~/.local/share/rainforce/rainforce.sqlite
-- **Service:** rainforce.service
+Deploy this repository with the root `compose.yaml`. Configure the variables from `.env.example` in Coolify, replace localhost URLs with public HTTPS URLs, configure CORS, and keep PostgreSQL reachable only on the private Compose network.
 
-On the first update from an earlier installation, the installer checkpoints and copies the old SQLite database into Rainforce, verifies the copy, and retains the original database as a backup. Study data is stored separately from application source and is preserved during updates. The server binds to loopback only. No cloud account, hosted database, analytics, or remote runtime is required.
-
-See [the application README](rainforce/README.md) for the study plan, controls, backup and recovery, and known limitations.
+Use the same image definitions and Compose file for local and Coolify deployments. Do not add environment-specific Compose files or duplicate Dockerfiles.

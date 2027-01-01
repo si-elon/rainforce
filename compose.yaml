@@ -1,0 +1,86 @@
+name: rainforce
+
+services:
+  postgres:
+    image: postgres:19.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - rainforce_postgres_data:/var/lib/postgresql
+    networks:
+      - rainforce
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      GO_API_HOST: ${GO_API_HOST:-0.0.0.0}
+      GO_API_PORT: ${GO_API_PORT:-8080}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4321}
+      APPWRITE_ENABLED: ${APPWRITE_ENABLED:-false}
+      APPWRITE_ENDPOINT: ${APPWRITE_ENDPOINT:-}
+      APPWRITE_PROJECT_ID: ${APPWRITE_PROJECT_ID:-}
+      APPWRITE_API_KEY: ${APPWRITE_API_KEY:-}
+      APPWRITE_DATABASE_ID: ${APPWRITE_DATABASE_ID:-}
+      APPWRITE_COLLECTION_ID: ${APPWRITE_COLLECTION_ID:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${API_PUBLISHED_PORT:-8080}:${GO_API_PORT:-8080}"
+    networks:
+      - rainforce
+    healthcheck:
+      test: ["CMD", "/rainforce-api", "-healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+      args:
+        ASTRO_VERSION: 7.5.8
+    restart: unless-stopped
+    environment:
+      HOST: ${FRONTEND_HOST:-0.0.0.0}
+      PORT: ${FRONTEND_PORT:-4321}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:4321}
+      PUBLIC_GO_API_URL: ${PUBLIC_GO_API_URL:-http://localhost:8080}
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8080}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PUBLISHED_PORT:-4321}:${FRONTEND_PORT:-4321}"
+    networks:
+      - rainforce
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||4321)).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+networks:
+  rainforce:
+    driver: bridge
+
+volumes:
+  rainforce_postgres_data:

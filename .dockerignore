@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+rainforce/node_modules
+frontend/node_modules
+dist
+rainforce/public/assets/app.js
+rainforce/public/assets/styles.css
+**/*.sqlite
+**/*.sqlite-*

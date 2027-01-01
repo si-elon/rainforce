@@ -1,0 +1,6 @@
+backend/**/*.go linguist-language=Go linguist-detectable=true
+frontend/src/**/*.astro linguist-language=Astro linguist-detectable=true
+frontend/**/*.mjs linguist-language=JavaScript
+frontend/package-lock.json linguist-generated=true
+backend/go.sum linguist-generated=true
+rainforce/**/*.ts linguist-language=TypeScript linguist-detectable=true

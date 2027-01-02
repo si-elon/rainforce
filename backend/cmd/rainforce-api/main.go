@@ -141,7 +141,7 @@ func (a *app) health(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) bootstrap(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
-		"version": "0.2.0",
+		"version": "0.1.0",
 		"routes":  []string{},
 	})
 }

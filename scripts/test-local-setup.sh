@@ -20,7 +20,11 @@ if grep -Eq 'go build|npm ci|npm run build' "$repo_root/scripts/install.sh"; the
 fi
 grep -Fq 'rainforce-linux-amd64.tar.gz' "$repo_root/.github/workflows/release.yml" ||
   fail "release workflow does not package the amd64 bundle"
-grep -Fq 'rainforce-linux-arm64.tar.gz' "$repo_root/.github/workflows/release.yml" ||
-  fail "release workflow does not package the arm64 bundle"
+if grep -Eiq 'arm64|aarch64' \
+  "$repo_root/README.md" \
+  "$repo_root/scripts/install.sh" \
+  "$repo_root/.github/workflows/release.yml"; then
+  fail "release setup still contains ARM64 support"
+fi
 
 printf 'Local setup tests passed.\n'

@@ -24,7 +24,6 @@ done
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer supports Linux only"
 case "$(uname -m)" in
   x86_64 | amd64) asset_arch=amd64 ;;
-  aarch64 | arm64) asset_arch=arm64 ;;
   *) fail "no prebuilt Linux bundle is available for this architecture: $(uname -m)" ;;
 esac
 systemctl --user show-environment >/dev/null 2>&1 ||

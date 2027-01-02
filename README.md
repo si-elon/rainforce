@@ -33,7 +33,7 @@ remain in the local PostgreSQL database.
 ## Install as a user service
 
 On Linux with a logged-in systemd user session, the installer downloads the
-prebuilt bundle for x86-64 or ARM64 from the latest GitHub release and starts
+prebuilt bundle for Linux x86-64 (AMD64) from the latest GitHub release and starts
 `rainforce.service`. It requires Node.js 24 or later, a running local
 PostgreSQL server, and a configured database as described above. Go and npm are
 only needed to run from a source checkout, not to install a release:
@@ -47,10 +47,10 @@ not require root. The release bundle and private environment file are stored in
 `$XDG_DATA_HOME/rainforce` (default: `~/.local/share/rainforce`); the user unit
 is stored in `$XDG_CONFIG_HOME/systemd/user/rainforce.service` (default:
 `~/.config/systemd/user/rainforce.service`). Re-run the command to install the
-latest release. Pushing a `v*` tag builds Linux x86-64 and ARM64
-release bundles and attaches them to that GitHub release. If the PostgreSQL
-credentials are not the example values, export the correct `DATABASE_URL`
-before running the installer; it will save it to the private environment file.
+latest release. Pushing a `v*` tag builds one Linux x86-64 (AMD64) release
+bundle and attaches it to that GitHub release. If the PostgreSQL credentials are
+not the example values, export the correct `DATABASE_URL` before running the
+installer; it will save it to the private environment file.
 
 ## Uninstall
 

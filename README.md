@@ -1,12 +1,12 @@
 # Rainforce
 
-Rainforce is a SAT and IELTS Academic learning application deployed as one unified Docker Compose stack:
+Rainforce is a SAT and IELTS Academic learning application deployed as one Docker container:
 
 - Astro 7.5.8 frontend
-- Go 1.27.5 API
+- Go 1.27.5 backend
 - PostgreSQL 19.0
 
-The frontend and API containers are stateless. PostgreSQL persists in the `rainforce_postgres_data` named volume.
+The frontend, Go backend, and PostgreSQL run together in one Docker container. Only the Rainforce app port is published; the backend and database stay private inside that container. PostgreSQL persists in the `rainforce_postgres_data` named volume. On an empty database, Rainforce seeds the included 19-day campaign, 26 topics, 111 questions, and 380 vocabulary entries; subsequent starts preserve the saved data.
 
 ## Install or update on Linux
 
@@ -42,11 +42,7 @@ docker compose config
 docker compose up --build
 ```
 
-Open:
-
-- Application: `http://localhost:4321`
-- API: `http://localhost:8080`
-- Health: `http://localhost:8080/api/health`
+Open the application at `http://localhost:4321`.
 
 Stop the stack without deleting study data:
 
@@ -62,6 +58,6 @@ docker compose down -v
 
 ## Coolify deployment
 
-Deploy this repository with the root `compose.yaml`. Configure the variables from `.env.example` in Coolify, replace localhost URLs with public HTTPS URLs, set `PUBLISHED_BIND_ADDRESS=0.0.0.0`, configure CORS, and keep PostgreSQL reachable only on the private Compose network. Change the example database password before deployment.
+Deploy this repository with the root `compose.yaml`. Configure the variables from `.env.example` in Coolify, set `PUBLISHED_BIND_ADDRESS=0.0.0.0`, and publish only the frontend port through the reverse proxy. The backend and PostgreSQL remain private inside the container. Change the example database password before deployment.
 
 Use the same image definitions and Compose file for local and Coolify deployments. Do not add environment-specific Compose files or duplicate Dockerfiles.

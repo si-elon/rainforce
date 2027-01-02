@@ -1,7 +1,6 @@
 ---
 const publicAppUrl = process.env.PUBLIC_APP_URL || "";
-const publicApiUrl = process.env.PUBLIC_GO_API_URL || "";
-const apiInternalUrl = process.env.API_INTERNAL_URL || "http://api:8080";
+const apiInternalUrl = process.env.API_INTERNAL_URL || "http://127.0.0.1:8080";
 
 if (Astro.url.pathname.startsWith("/api/")) {
   const target = new URL(`${Astro.url.pathname}${Astro.url.search}`, apiInternalUrl);
@@ -31,16 +30,20 @@ if (Astro.url.pathname.startsWith("/api/")) {
     <meta name="description" content="Rainforce is a SAT and IELTS Academic learning system." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/styles.css" />
     <title>Rainforce · SAT + IELTS Learning</title>
   </head>
   <body>
-    <script is:inline define:vars={{ publicApiUrl, publicAppUrl }}>
-      window.__RAINFORCE_API_URL__ = publicApiUrl;
+    <script is:inline define:vars={{ publicAppUrl }}>
       window.__RAINFORCE_APP_URL__ = publicAppUrl;
     </script>
-    <div id="app"><div class="boot-screen"><div class="boot-mark">R</div><p>Opening Rainforce…</p></div></div>
+    <main id="app" class="shell" aria-busy="true">
+      <p class="eyebrow">Rainforce</p>
+      <h1>Opening your study workspace</h1>
+      <p class="muted" role="status">Loading your study workspace…</p>
+    </main>
     <div id="toast-root" aria-live="polite" aria-atomic="true"></div>
-    <script type="module" src="/assets/app.js"></script>
+    <script>
+      import "../scripts/app";
+    </script>
   </body>
 </html>

@@ -7,8 +7,8 @@ on:
       - "backend/**"
       - "frontend/**"
       - "rainforce/**"
-      - "backend.Dockerfile"
-      - "frontend.Dockerfile"
+      - "Dockerfile"
+      - "scripts/docker-entrypoint.sh"
       - ".dockerignore"
       - "compose.yaml"
       - ".env.example"
@@ -36,17 +36,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish Go API image
+      - name: Publish unified Rainforce image
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: backend.Dockerfile
+          file: Dockerfile
           push: true
-          tags: ghcr.io/si-elon/rainforce-api:main
-      - name: Publish Astro frontend image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: frontend.Dockerfile
-          push: true
-          tags: ghcr.io/si-elon/rainforce-frontend:main
+          tags: ghcr.io/si-elon/rainforce:main

@@ -1,0 +1,262 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17212b;
+  background: #f2f5f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f2f5f7;
+}
+
+button {
+  font: inherit;
+}
+
+.shell {
+  width: calc(100% - 2rem);
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 7vw, 5rem) 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 3.5rem;
+  color: #17212b;
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: #245c52;
+  color: #fff;
+  font-weight: 800;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: #49675f;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  max-width: 42rem;
+  margin-bottom: 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.intro,
+.muted {
+  color: #586773;
+  line-height: 1.6;
+}
+
+.intro {
+  max-width: 38rem;
+  margin-bottom: 2.5rem;
+  font-size: 1.05rem;
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d6dfdc;
+  border-radius: 999px;
+  background: #fff;
+  color: #34443f;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #aab5bb;
+}
+
+.status-pill[data-state="ok"] .status-dot {
+  background: #23815e;
+}
+
+.status-pill[data-state="error"] .status-dot {
+  background: #b42318;
+}
+
+.panel,
+.stat-card {
+  border: 1px solid #dfe5e7;
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+.panel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.stat-value {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #245c52;
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.stat-label {
+  color: #586773;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.empty-state {
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid #e8edef;
+  color: #586773;
+  line-height: 1.6;
+}
+
+.day-focus {
+  max-width: 46rem;
+  color: #34443f;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.task-heading {
+  margin-top: 1.75rem;
+}
+
+.task-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #e8edef;
+  border-radius: 0.55rem;
+  color: #34443f;
+  line-height: 1.45;
+}
+
+.task.completed {
+  color: #64736e;
+  text-decoration: line-through;
+}
+
+.error-panel {
+  border-color: #e6b9b6;
+  background: #fffafa;
+}
+
+.error-panel h2 {
+  color: #8f1d16;
+}
+
+.retry-button {
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #245c52;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.retry-button:hover {
+  background: #19493f;
+}
+
+.retry-button:focus-visible {
+  outline: 3px solid #8cc6b6;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .shell {
+    width: calc(100% - 1.25rem);
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

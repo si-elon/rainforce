@@ -42,7 +42,7 @@ jobs:
           docker compose config
           docker compose up -d --build
           for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:4321/ >/dev/null && curl -fsS http://127.0.0.1:8080/api/health >/dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:4321/ >/dev/null && curl -fsS http://127.0.0.1:4321/api/health >/dev/null; then exit 0; fi
             sleep 2
           done
           docker compose ps

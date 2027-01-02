@@ -70,7 +70,7 @@ if [[ ! -e "$env_file" ]]; then
   umask 077
   if ! sed \
     -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$database_password/" \
-    -e "s#^DATABASE_URL=.*#DATABASE_URL=postgres://rainforce:$database_password@postgres:5432/rainforce?sslmode=disable#" \
+    -e "s#^DATABASE_URL=.*#DATABASE_URL=postgres://rainforce:$database_password@127.0.0.1:5432/rainforce?sslmode=disable#" \
     -e 's/^PUBLISHED_BIND_ADDRESS=.*/PUBLISHED_BIND_ADDRESS=127.0.0.1/' \
     "$env_template_tmp" >"$env_file"; then
     rm -f -- "$env_file"
@@ -145,9 +145,9 @@ printf 'Waiting for Rainforce health checks'
 healthy=false
 for _ in $(seq 1 60); do
   if curl --fail --silent --show-error --max-time 3 \
-      http://127.0.0.1:8080/api/health >/dev/null 2>&1 &&
+      http://127.0.0.1:4321/ >/dev/null 2>&1 &&
     curl --fail --silent --show-error --max-time 3 \
-      http://127.0.0.1:4321/ >/dev/null 2>&1; then
+      http://127.0.0.1:4321/api/health >/dev/null 2>&1; then
     healthy=true
     break
   fi

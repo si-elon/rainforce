@@ -35,7 +35,7 @@ func main() {
 		return
 	}
 	databaseURL := requiredEnv("DATABASE_URL")
-	host := envOr("GO_API_HOST", "0.0.0.0")
+	host := envOr("GO_API_HOST", "127.0.0.1")
 	port := envOr("GO_API_PORT", "8080")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -49,6 +49,9 @@ func main() {
 
 	if err := runMigrations(ctx, pool); err != nil {
 		log.Fatalf("run migrations: %v", err)
+	}
+	if err := seedContent(ctx, pool); err != nil {
+		log.Fatalf("seed Rainforce content: %v", err)
 	}
 
 	a := &app{db: pool}
@@ -149,18 +152,111 @@ func (a *app) counters(w http.ResponseWriter, r *http.Request) {
 	counts := map[string]int64{}
 	for _, table := range []string{"settings", "days", "topics", "tasks", "questions", "vocabulary"} {
 		var count int64
-		if err := a.db.QueryRow(ctx, "SELECT COUNT(*) FROM "+table).Scan(&count); err == nil {
-			counts[table] = count
+		if err := a.db.QueryRow(ctx, "SELECT COUNT(*) FROM "+table).Scan(&count); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not load data counts"})
+			return
 		}
+		counts[table] = count
 	}
 	writeJSON(w, http.StatusOK, counts)
 }
 
 func (a *app) plan(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+	defer cancel()
+
+	rows, err := a.db.Query(ctx, `
+SELECT d.day_num, d.date, d.phase, d.focus,
+       COALESCE(mt.title, ''), COALESCE(rt.title, '')
+FROM days d
+LEFT JOIN topics mt ON mt.id = d.math_topic_id
+LEFT JOIN topics rt ON rt.id = d.reading_topic_id
+ORDER BY d.day_num`)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not load study plan"})
+		return
+	}
+	type planTask struct {
+		Title     string `json:"title"`
+		Completed bool   `json:"completed"`
+	}
+	type planDay struct {
+		Day       int        `json:"day"`
+		Date      string     `json:"date"`
+		Phase     string     `json:"phase"`
+		Focus     string     `json:"focus"`
+		MathTopic string     `json:"mathTopic"`
+		Reading   string     `json:"readingTopic"`
+		Tasks     []planTask `json:"tasks"`
+	}
+	days := []planDay{}
+	dayIndexes := map[int]int{}
+	for rows.Next() {
+		var day planDay
+		if err := rows.Scan(&day.Day, &day.Date, &day.Phase, &day.Focus, &day.MathTopic, &day.Reading); err != nil {
+			rows.Close()
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read study plan"})
+			return
+		}
+		day.Tasks = []planTask{}
+		dayIndexes[day.Day] = len(days)
+		days = append(days, day)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read study plan"})
+		return
+	}
+	rows.Close()
+
+	taskRows, err := a.db.Query(ctx, "SELECT day_num, title, completed FROM tasks ORDER BY day_num, sort_order")
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not load study tasks"})
+		return
+	}
+	for taskRows.Next() {
+		var dayNum int
+		var task planTask
+		if err := taskRows.Scan(&dayNum, &task.Title, &task.Completed); err != nil {
+			taskRows.Close()
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read study tasks"})
+			return
+		}
+		if index, ok := dayIndexes[dayNum]; ok {
+			days[index].Tasks = append(days[index].Tasks, task)
+		}
+	}
+	if err := taskRows.Err(); err != nil {
+		taskRows.Close()
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read study tasks"})
+		return
+	}
+	taskRows.Close()
+
+	todayDay := 1
+	if len(days) > 0 {
+		today := time.Now().Format("2006-01-02")
+		todayDay = days[len(days)-1].Day
+		for _, day := range days {
+			if day.Date >= today {
+				todayDay = day.Day
+				break
+			}
+		}
+	}
+	var nextAction any
+	if index, ok := dayIndexes[todayDay]; ok {
+		for _, task := range days[index].Tasks {
+			if !task.Completed {
+				nextAction = map[string]any{"day": todayDay, "title": task.Title}
+				break
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"days":       []any{},
-		"todayDay":   1,
-		"nextAction": nil,
+		"days":       days,
+		"todayDay":   todayDay,
+		"nextAction": nextAction,
 	})
 }
 

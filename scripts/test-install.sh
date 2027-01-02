@@ -107,6 +107,8 @@ bash "$repo_root/scripts/install.sh" >"$test_root/install.log" 2>&1 ||
   fail "generated environment permissions are not 0600"
 password="$(sed -n 's/^POSTGRES_PASSWORD=//p' "$app_dir/.env")"
 [[ "$password" =~ ^[a-f0-9]{64}$ ]] || fail "database password is not URL-safe random hex"
+grep -Fq "DATABASE_URL=postgres://rainforce:$password@127.0.0.1:5432/rainforce?sslmode=disable" "$app_dir/.env" ||
+  fail "database URL does not target PostgreSQL inside the unified container"
 grep -q '^PUBLISHED_BIND_ADDRESS=127.0.0.1$' "$app_dir/.env" ||
   fail "desktop ports are not restricted to loopback"
 diff -u \
@@ -136,6 +138,11 @@ fi
   fail "legacy data directory was not removed after successful health checks"
 grep -q '127.0.0.1:4321' "$test_root/commands.log" ||
   fail "installer did not open the local Rainforce URL"
+grep -q '127.0.0.1:4321/api/health' "$test_root/commands.log" ||
+  fail "installer did not verify application data through the frontend port"
+if grep -q '127.0.0.1:8080/api/health' "$test_root/commands.log"; then
+  fail "installer checked a separately published backend port"
+fi
 if grep -q 'compose .* build' "$test_root/commands.log"; then
   fail "installer attempted to build images locally"
 fi
@@ -194,8 +201,8 @@ printf 'yes\n' | script -q -e -c "bash '$repo_root/scripts/uninstall.sh'" /dev/n
   fail "confirmed uninstall left user service files behind"
 grep -q 'docker volume rm test-volume' "$test_root/commands.log" ||
   fail "confirmed uninstall did not remove the Compose PostgreSQL volume"
-grep -q 'docker image rm ghcr.io/si-elon/rainforce-api:main' "$test_root/commands.log" ||
-  fail "confirmed uninstall did not remove the Rainforce API image"
+grep -q 'docker image rm ghcr.io/si-elon/rainforce:main' "$test_root/commands.log" ||
+  fail "confirmed uninstall did not remove the unified Rainforce image"
 
 legacy_root="$test_root/legacy-only"
 mkdir -p "$legacy_root/data/rainforce" "$legacy_root/data/sat-command-center" \

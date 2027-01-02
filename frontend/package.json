@@ -3,9 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare:public": "node scripts/prepare-public.mjs",
-    "predev": "npm run prepare:public",
-    "prebuild": "npm run prepare:public",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"

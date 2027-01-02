@@ -101,9 +101,7 @@ remove_docker_resources() {
   fi
 
   image_cleanup_failed=false
-  for image in \
-    ghcr.io/si-elon/rainforce-api:main \
-    ghcr.io/si-elon/rainforce-frontend:main; do
+  for image in ghcr.io/si-elon/rainforce:main; do
     if docker image inspect "$image" >/dev/null 2>&1; then
       if ! docker image rm "$image"; then
         image_cleanup_failed=true

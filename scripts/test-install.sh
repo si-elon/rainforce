@@ -22,6 +22,13 @@ if [[ "${1:-}" == info ]]; then
   [[ "${RAINFORCE_TEST_DOCKER_FAIL:-}" != info ]]
   exit
 fi
+if [[ "${1:-}" == compose && "${!#}" == pull ]]; then
+  if [[ "${RAINFORCE_TEST_DOCKER_FAIL:-}" == pull ]]; then
+    printf 'Error response from daemon: denied\n' >&2
+    exit 1
+  fi
+  exit 0
+fi
 if [[ "${1:-}" == compose && "${2:-}" == version ]]; then
   exit 0
 fi
@@ -146,6 +153,19 @@ fi
 if grep -q 'compose .* build' "$test_root/commands.log"; then
   fail "installer attempted to build images locally"
 fi
+
+pull_failure_root="$test_root/pull-failure"
+mkdir -p "$pull_failure_root/data" "$pull_failure_root/config"
+if XDG_DATA_HOME="$pull_failure_root/data" XDG_CONFIG_HOME="$pull_failure_root/config" \
+    RAINFORCE_TEST_DOCKER_FAIL=pull \
+    bash "$repo_root/scripts/install.sh" >"$test_root/pull-failure.log" 2>&1; then
+  fail "installer reported success when GHCR denied the image pull"
+fi
+grep -q 'Error response from daemon: denied' "$test_root/pull-failure.log" ||
+  fail "installer hid the underlying Compose pull error"
+grep -q 'verify that ghcr.io/si-elon/rainforce:main exists and allows public pulls' \
+  "$test_root/pull-failure.log" ||
+  fail "installer did not explain how to resolve a GHCR pull denial"
 
 env_before="$(sha256sum "$app_dir/.env")"
 bash "$repo_root/scripts/install.sh" >"$test_root/update.log" 2>&1 ||

@@ -88,7 +88,8 @@ compose() {
     --env-file "$env_file" "$@"
 }
 
-compose pull || fail "could not pull Rainforce images from GHCR"
+compose pull ||
+  fail "could not pull Rainforce images from GHCR; verify that ghcr.io/si-elon/rainforce:main exists and allows public pulls in GitHub Packages"
 
 for service in rainforce.service sat-command-center.service; do
   if [[ -f "$unit_dir/$service" ]]; then

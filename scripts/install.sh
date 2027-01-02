@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-readonly source_archive="https://github.com/si-elon/rainforce/archive/refs/heads/main.tar.gz"
+readonly release_download="https://github.com/si-elon/rainforce/releases/latest/download"
 readonly data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 readonly config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 readonly app_dir="$data_home/rainforce"
@@ -16,16 +16,20 @@ fail() {
 }
 
 for command_name in \
-  chmod cp curl go grep gzip mkdir mktemp mv node npm rm sed seq sleep systemctl tar; do
+  chmod cp curl gzip mkdir mktemp mv node rm systemctl tar uname; do
   command -v "$command_name" >/dev/null 2>&1 ||
     fail "required command not found: $command_name"
 done
 
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer supports Linux only"
+case "$(uname -m)" in
+  x86_64 | amd64) asset_arch=amd64 ;;
+  aarch64 | arm64) asset_arch=arm64 ;;
+  *) fail "no prebuilt Linux bundle is available for this architecture: $(uname -m)" ;;
+esac
 systemctl --user show-environment >/dev/null 2>&1 ||
   fail "a logged-in systemd user session is required"
 node --version >/dev/null 2>&1 || fail "Node.js is unavailable"
-go version >/dev/null 2>&1 || fail "Go is unavailable"
 
 [[ ! -L "$app_dir" ]] || fail "refusing to install through a symlinked directory: $app_dir"
 [[ ! -e "$app_dir" || -d "$app_dir" ]] || fail "install path is not a directory: $app_dir"
@@ -47,10 +51,20 @@ cleanup() {
 trap cleanup EXIT
 
 curl --fail --silent --show-error --location --retry 3 \
-  "$source_archive" --output "$archive_tmp" ||
-  fail "could not download Rainforce source from GitHub"
-tar -xzf "$archive_tmp" -C "$source_tmp" --strip-components=1 ||
-  fail "could not unpack Rainforce source"
+  "$release_download/rainforce-linux-$asset_arch.tar.gz" --output "$archive_tmp" ||
+  fail "could not download the prebuilt Rainforce release for Linux $asset_arch"
+tar -xzf "$archive_tmp" -C "$source_tmp" ||
+  fail "could not unpack the prebuilt Rainforce release"
+[[ -x "$source_tmp/rainforce-api" ]] ||
+  fail "release bundle is missing the Rainforce API executable"
+[[ -f "$source_tmp/frontend/dist/server/entry.mjs" ]] ||
+  fail "release bundle is missing the built frontend"
+[[ -f "$source_tmp/content-seed.json" ]] ||
+  fail "release bundle is missing the content seed"
+[[ -f "$source_tmp/.env.example" ]] ||
+  fail "release bundle is missing the environment template"
+[[ -f "$source_tmp/scripts/serve-installed.sh" ]] ||
+  fail "release bundle is missing the service runner"
 
 [[ ! -L "$env_file" ]] || fail "refusing to write through a symlinked environment file: $env_file"
 if [[ ! -e "$env_file" ]]; then
@@ -91,12 +105,10 @@ if [[ -n "${DATABASE_URL:-}" ]]; then
 fi
 chmod 600 -- "$env_file"
 
-(cd "$source_tmp/frontend" && npm ci)
-(cd "$source_tmp/frontend" && node --experimental-strip-types scripts/export-content.mjs)
-(cd "$source_tmp/frontend" && npm run build)
-(cd "$source_tmp/backend" && go build -trimpath -o "$binary_tmp" ./cmd/rainforce-api)
+cp -- "$source_tmp/rainforce-api" "$binary_tmp"
+chmod 755 -- "$binary_tmp"
 mv -f -- "$binary_tmp" "$app_dir/rainforce-api"
-cp -- "$source_tmp/frontend/content-seed.json" "$app_dir/content-seed.json"
+cp -- "$source_tmp/content-seed.json" "$app_dir/content-seed.json"
 
 if [[ -f "$unit_file" ]]; then
   systemctl --user disable --now rainforce.service ||

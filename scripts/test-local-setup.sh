@@ -11,7 +11,16 @@ grep -Fq 'process.env.FRONTEND_HOST || "127.0.0.1"' "$repo_root/frontend/astro.c
   fail "Astro does not default to loopback"
 grep -Fq 'process.env.FRONTEND_PORT || 4173' "$repo_root/frontend/astro.config.mjs" ||
   fail "Astro does not default to port 4173"
-grep -Fq 'github.com/si-elon/rainforce/archive/refs/heads/main.tar.gz' "$repo_root/scripts/install.sh" ||
-  fail "installer does not install from source"
+grep -Fq 'releases/latest/download' "$repo_root/scripts/install.sh" ||
+  fail "installer does not download the latest prebuilt release"
+grep -Fq 'rainforce-linux-$asset_arch.tar.gz' "$repo_root/scripts/install.sh" ||
+  fail "installer does not select a prebuilt bundle for its architecture"
+if grep -Eq 'go build|npm ci|npm run build' "$repo_root/scripts/install.sh"; then
+  fail "installer builds the application instead of installing the prebuilt release"
+fi
+grep -Fq 'rainforce-linux-amd64.tar.gz' "$repo_root/.github/workflows/release.yml" ||
+  fail "release workflow does not package the amd64 bundle"
+grep -Fq 'rainforce-linux-arm64.tar.gz' "$repo_root/.github/workflows/release.yml" ||
+  fail "release workflow does not package the arm64 bundle"
 
 printf 'Local setup tests passed.\n'

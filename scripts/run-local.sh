@@ -3,12 +3,18 @@ set -Eeuo pipefail
 
 readonly repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-export GO_API_HOST="${GO_API_HOST:-127.0.0.1}"
-export GO_API_PORT="${GO_API_PORT:-8080}"
+if [[ -f "$repo_root/.env" ]]; then
+  set -a
+  source "$repo_root/.env"
+  set +a
+fi
+
+export GO_BACKEND_HOST="${GO_BACKEND_HOST:-${GO_API_HOST:-127.0.0.1}}"
+export GO_BACKEND_PORT="${GO_BACKEND_PORT:-${GO_API_PORT:-8080}}"
+export GO_BACKEND_URL="${GO_BACKEND_URL:-http://127.0.0.1:$GO_BACKEND_PORT}"
 export FRONTEND_HOST="${FRONTEND_HOST:-127.0.0.1}"
 export FRONTEND_PORT="${FRONTEND_PORT:-4173}"
 export PUBLIC_APP_URL="${PUBLIC_APP_URL:-http://127.0.0.1:$FRONTEND_PORT}"
-export API_INTERNAL_URL="${API_INTERNAL_URL:-http://127.0.0.1:$GO_API_PORT}"
 readonly seed_file="$repo_root/frontend/content-seed.json"
 export RAINFORCE_CONTENT_SEED="$seed_file"
 

@@ -1,0 +1,17 @@
+---
+const { message } = Astro.props as { message: string };
+---
+
+<div class="brand">
+  <span class="brand-mark">R</span>
+  <span>Rainforce</span>
+</div>
+<h1>Study workspace</h1>
+<section class="panel error-panel" aria-labelledby="load-error-title">
+  <h2 id="load-error-title">Rainforce could not load its data</h2>
+  <p class="muted">{message}</p>
+  <p class="muted">Check that Rainforce's local services are running, then try again.</p>
+  <form action="/" method="get">
+    <button class="retry-button" type="submit">Try again</button>
+  </form>
+</section>

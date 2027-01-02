@@ -22,7 +22,7 @@ type app struct {
 
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "-healthcheck" {
-		port := envOr("GO_API_PORT", "8080")
+		port := envOr("GO_BACKEND_PORT", "8080")
 		resp, err := http.Get("http://127.0.0.1:" + port + "/api/health")
 		if err != nil {
 			os.Exit(1)
@@ -35,8 +35,8 @@ func main() {
 		return
 	}
 	databaseURL := requiredEnv("DATABASE_URL")
-	host := envOr("GO_API_HOST", "127.0.0.1")
-	port := envOr("GO_API_PORT", "8080")
+	host := envOr("GO_BACKEND_HOST", "127.0.0.1")
+	port := envOr("GO_BACKEND_PORT", "8080")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -68,9 +68,9 @@ func main() {
 		Handler:           corsMiddleware(mux),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
-	log.Printf("Rainforce API listening on %s", server.Addr)
+	log.Printf("Rainforce Go backend listening on %s", server.Addr)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		log.Fatalf("serve API: %v", err)
+		log.Fatalf("serve Go backend: %v", err)
 	}
 }
 
@@ -141,7 +141,7 @@ func (a *app) health(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) bootstrap(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
-		"version": "0.2.0",
+		"version": "0.2.1",
 		"routes":  []string{},
 	})
 }
@@ -277,7 +277,7 @@ func (a *app) inspect(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) notFound(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(r.URL.Path, "/api/") {
-		writeJSON(w, http.StatusNotFound, map[string]any{"error": "API endpoint not found"})
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": "backend endpoint not found"})
 		return
 	}
 	writeJSON(w, http.StatusNotFound, map[string]any{"error": "not found"})

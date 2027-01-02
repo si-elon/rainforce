@@ -9,12 +9,12 @@ readonly postgres_data_dir="$data_home/rainforce-data/postgresql"
 readonly postgres_socket_dir="/tmp/rainforce-pg-$UID"
 readonly example_database_url="postgres://rainforce:change-me@127.0.0.1:5432/rainforce?sslmode=disable"
 
-export GO_API_HOST="${GO_API_HOST:-127.0.0.1}"
-export GO_API_PORT="${GO_API_PORT:-8080}"
+export GO_BACKEND_HOST="${GO_BACKEND_HOST:-${GO_API_HOST:-127.0.0.1}}"
+export GO_BACKEND_PORT="${GO_BACKEND_PORT:-${GO_API_PORT:-8080}}"
+export GO_BACKEND_URL="${GO_BACKEND_URL:-${API_INTERNAL_URL:-http://127.0.0.1:$GO_BACKEND_PORT}}"
 export FRONTEND_HOST="${FRONTEND_HOST:-127.0.0.1}"
 export FRONTEND_PORT="${FRONTEND_PORT:-4173}"
 export PUBLIC_APP_URL="${PUBLIC_APP_URL:-http://127.0.0.1:$FRONTEND_PORT}"
-export API_INTERNAL_URL="${API_INTERNAL_URL:-http://127.0.0.1:$GO_API_PORT}"
 export RAINFORCE_CONTENT_SEED="$app_dir/content-seed.json"
 export HOST="$FRONTEND_HOST"
 export PORT="$FRONTEND_PORT"
@@ -48,7 +48,13 @@ if [[ -z "${DATABASE_URL:-}" || "$DATABASE_URL" == "$example_database_url" ]]; t
   export LD_LIBRARY_PATH="$postgres_dir/lib:$postgres_dir/lib/postgresql${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   mkdir -p -- "$postgres_data_dir" "$postgres_socket_dir"
   chmod 700 -- "$postgres_data_dir" "$postgres_socket_dir"
-  if [[ ! -s "$postgres_data_dir/PG_VERSION" ]]; then
+  if [[ -s "$postgres_data_dir/PG_VERSION" ]]; then
+    data_major="$(<"$postgres_data_dir/PG_VERSION")"
+    [[ "$data_major" == "19" ]] || {
+      printf 'Rainforce database: PostgreSQL %s data must be upgraded before starting PostgreSQL 19.0\n' "$data_major" >&2
+      exit 1
+    }
+  else
     "$postgres_dir/bin/initdb" \
       --pgdata="$postgres_data_dir" \
       --username=rainforce_admin \
@@ -84,7 +90,7 @@ if [[ -z "${DATABASE_URL:-}" || "$DATABASE_URL" == "$example_database_url" ]]; t
   export DATABASE_URL="postgresql://rainforce@/rainforce?host=$postgres_socket_dir&sslmode=disable"
 fi
 
-"$app_dir/rainforce-api" &
+"$app_dir/rainforce-backend" &
 api_pid=$!
 (cd "$source_dir/frontend" && exec "$source_dir/node" ./dist/server/entry.mjs) &
 frontend_pid=$!

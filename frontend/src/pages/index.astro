@@ -1,0 +1,52 @@
+---
+import Dashboard from "../components/Dashboard.astro";
+import ErrorState from "../components/ErrorState.astro";
+import "../styles.css";
+import type { Counts, Health, Plan } from "../types";
+
+const goBackendUrl = process.env.GO_BACKEND_URL || "http://127.0.0.1:8080";
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(new URL(path, goBackendUrl), {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new Error(`The server returned ${response.status} for ${path}.`);
+  }
+  return response.json() as Promise<T>;
+}
+
+let counts: Counts = {};
+let plan: Plan = {};
+let loadError = "";
+try {
+  const [health, loadedCounts, loadedPlan] = await Promise.all([
+    getJson<Health>("/api/health"),
+    getJson<Counts>("/api/counters"),
+    getJson<Plan>("/api/plan"),
+  ]);
+  if (!health.ok) throw new Error("Rainforce could not reach its saved data.");
+  counts = loadedCounts;
+  plan = loadedPlan;
+} catch (error) {
+  loadError = error instanceof Error ? error.message : "The server could not be reached.";
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f5f7" />
+    <meta name="description" content="Rainforce is a SAT and IELTS Academic learning system." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Rainforce · SAT + IELTS Learning</title>
+  </head>
+  <body>
+    <main class="shell">
+      {loadError ? <ErrorState message={loadError} /> : <Dashboard counts={counts} plan={plan} />}
+    </main>
+  </body>
+</html>

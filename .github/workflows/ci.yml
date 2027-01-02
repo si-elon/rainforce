@@ -8,6 +8,21 @@ on:
 permissions:
   contents: read
 
+services:
+  postgres:
+    image: postgres:19.0
+    env:
+      POSTGRES_DB: rainforce
+      POSTGRES_USER: rainforce
+      POSTGRES_PASSWORD: change-me
+    ports:
+      - 5432:5432
+    options: >-
+      --health-cmd "pg_isready -U rainforce -d rainforce"
+      --health-interval 10s
+      --health-timeout 5s
+      --health-retries 5
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -23,7 +38,7 @@ jobs:
         run: |
           bash -n scripts/install.sh scripts/uninstall.sh scripts/run-local.sh scripts/serve-installed.sh scripts/test-local-setup.sh
           bash scripts/test-local-setup.sh
-      - name: Test Go API
+      - name: Test Go backend
         working-directory: backend
         run: |
           go mod download
@@ -36,9 +51,6 @@ jobs:
           npm run build
       - name: Run local application smoke test
         run: |
-          sudo systemctl start postgresql
-          sudo -u postgres psql --set ON_ERROR_STOP=1 -c "CREATE ROLE rainforce LOGIN PASSWORD 'change-me';"
-          sudo -u postgres createdb --owner=rainforce rainforce
           export DATABASE_URL="postgres://rainforce:change-me@127.0.0.1:5432/rainforce?sslmode=disable"
           ./scripts/run-local.sh > /tmp/rainforce-local.log 2>&1 &
           app_pid=$!
@@ -56,3 +68,5 @@ jobs:
           done
           cat /tmp/rainforce-local.log
           exit 1
+      - name: Build and smoke-test the self-contained release
+        run: bash scripts/package-release.sh

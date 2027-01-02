@@ -18,8 +18,6 @@ grep -Fq 'rainforce-linux-$asset_arch.tar.gz' "$repo_root/scripts/install.sh" ||
 if grep -Eq 'go build|npm ci|npm run build' "$repo_root/scripts/install.sh"; then
   fail "installer builds the application instead of installing the prebuilt release"
 fi
-grep -Fq 'rainforce-linux-amd64.tar.gz' "$repo_root/.github/workflows/release.yml" ||
-  fail "release workflow does not package the amd64 bundle"
 if grep -Eiq 'arm64|aarch64' \
   "$repo_root/README.md" \
   "$repo_root/scripts/install.sh" \

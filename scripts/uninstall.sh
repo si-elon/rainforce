@@ -19,6 +19,7 @@ fi
 printf '%s\n' \
   'This removes Rainforce locally installed files and its user service.' \
   'Your PostgreSQL database and all unrelated system resources will be kept.' \
+  'The bundled database is stored separately under XDG_DATA_HOME/rainforce-data.' \
   'Type yes to continue: ' >/dev/tty
 IFS= read -r confirmation </dev/tty ||
   fail "could not read confirmation; no files or services were changed"

@@ -16,20 +16,19 @@ fail() {
 }
 
 for command_name in \
-  chmod cp curl gzip mkdir mktemp mv node rm systemctl tar uname; do
+  chmod cp curl gzip mkdir mktemp mv rm systemctl tar uname; do
   command -v "$command_name" >/dev/null 2>&1 ||
     fail "required command not found: $command_name"
 done
 
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer supports Linux only"
+[[ "$EUID" -ne 0 ]] || fail "run this installer as the user who will run Rainforce, not as root"
 case "$(uname -m)" in
   x86_64 | amd64) asset_arch=amd64 ;;
   *) fail "no prebuilt Linux bundle is available for this architecture: $(uname -m)" ;;
 esac
 systemctl --user show-environment >/dev/null 2>&1 ||
   fail "a logged-in systemd user session is required"
-node --version >/dev/null 2>&1 || fail "Node.js is unavailable"
-
 [[ ! -L "$app_dir" ]] || fail "refusing to install through a symlinked directory: $app_dir"
 [[ ! -e "$app_dir" || -d "$app_dir" ]] || fail "install path is not a directory: $app_dir"
 mkdir -p -- "$app_dir" "$unit_dir"
@@ -58,6 +57,14 @@ tar -xzf "$archive_tmp" -C "$source_tmp" ||
   fail "release bundle is missing the Rainforce API executable"
 [[ -f "$source_tmp/frontend/dist/server/entry.mjs" ]] ||
   fail "release bundle is missing the built frontend"
+[[ -x "$source_tmp/node" ]] ||
+  fail "release bundle is missing its Node.js runtime"
+[[ -x "$source_tmp/postgresql/bin/postgres" ]] ||
+  fail "release bundle is missing the PostgreSQL server"
+[[ -x "$source_tmp/postgresql/bin/initdb" ]] ||
+  fail "release bundle is missing PostgreSQL initialization tools"
+[[ -f "$source_tmp/LICENSE-node.txt" ]] ||
+  fail "release bundle is missing the Node.js license"
 [[ -f "$source_tmp/content-seed.json" ]] ||
   fail "release bundle is missing the content seed"
 [[ -f "$source_tmp/.env.example" ]] ||

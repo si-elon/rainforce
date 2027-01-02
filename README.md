@@ -1,8 +1,8 @@
 # Rainforce
 
 Rainforce is a locally hosted SAT and IELTS Academic learning application. The
-frontend runs on `127.0.0.1:4173`, the Go API runs on `127.0.0.1:8080`, and data
-is stored in a PostgreSQL database on the host.
+frontend runs on `127.0.0.1:4173`, the Go backend runs on `127.0.0.1:8080`, and
+study data is stored in PostgreSQL.
 
 ## Run from a checkout
 
@@ -32,25 +32,32 @@ remain in the local PostgreSQL database.
 
 ## Install as a user service
 
-On Linux with a logged-in systemd user session, the installer downloads the
-prebuilt bundle for Linux x86-64 (AMD64) from the latest GitHub release and starts
-`rainforce.service`. It requires Node.js 24 or later, a running local
-PostgreSQL server, and a configured database as described above. Go and npm are
-only needed to run from a source checkout, not to install a release:
+On Linux x86-64 (AMD64) with a logged-in systemd user session, the installer
+downloads a prebuilt bundle from the latest GitHub release and starts
+`rainforce.service`. The bundle includes the Go backend, Astro frontend, Node.js
+runtime, and a private PostgreSQL server and database. You do not need to install
+Go, Node.js, npm, or PostgreSQL or configure a database connection:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/install.sh | bash
 ```
 
-The installer does not compile or bundle the application on the host and does
-not require root. The release bundle and private environment file are stored in
+The installer needs an internet connection to download the release and a
+systemd user session, but does not compile the app, install system packages, or
+require root. PostgreSQL data is kept privately in
+`$XDG_DATA_HOME/rainforce-data` (default: `~/.local/share/rainforce-data`) and
+survives updates and uninstalling the app. The release bundle and private
+environment file are stored in
 `$XDG_DATA_HOME/rainforce` (default: `~/.local/share/rainforce`); the user unit
 is stored in `$XDG_CONFIG_HOME/systemd/user/rainforce.service` (default:
 `~/.config/systemd/user/rainforce.service`). Re-run the command to install the
 latest release. Pushing a `v*` tag builds one Linux x86-64 (AMD64) release
-bundle and attaches it to that GitHub release. If the PostgreSQL credentials are
-not the example values, export the correct `DATABASE_URL` before running the
-installer; it will save it to the private environment file.
+bundle and attaches it to that GitHub release. To use an existing PostgreSQL
+database instead of the bundled one, export its `DATABASE_URL` before running
+the installer; it will be saved to the private environment file.
+
+Running from a source checkout is the developer setup and still requires Go,
+Node.js, npm, and a running PostgreSQL database as described above.
 
 ## Uninstall
 
@@ -62,5 +69,6 @@ it, use a terminal and type `yes` at the confirmation prompt:
 curl -fsSL https://raw.githubusercontent.com/si-elon/rainforce/main/scripts/uninstall.sh | bash
 ```
 
-To permanently remove study data too, drop the local PostgreSQL database
-separately with `dropdb rainforce`.
+To permanently remove study data, remove `$XDG_DATA_HOME/rainforce-data` when
+using the bundled database; for an external database, drop it with
+`dropdb rainforce`.

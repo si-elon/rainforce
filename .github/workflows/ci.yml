@@ -1,4 +1,4 @@
-name: Rainforce Container CI
+name: Rainforce Local CI
 
 on:
   pull_request:
@@ -19,12 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Validate environment contract
-        run: test -f .env.example
-      - name: Validate install and uninstall scripts
+      - name: Validate local scripts and configuration
         run: |
-          bash -n scripts/install.sh scripts/uninstall.sh scripts/test-install.sh
-          bash scripts/test-install.sh
+          bash -n scripts/install.sh scripts/uninstall.sh scripts/run-local.sh scripts/serve-installed.sh scripts/test-local-setup.sh
+          bash scripts/test-local-setup.sh
       - name: Test Go API
         working-directory: backend
         run: |
@@ -36,15 +34,25 @@ jobs:
         run: |
           npm ci
           npm run build
-      - name: Start unified stack
+      - name: Run local application smoke test
         run: |
-          cp .env.example .env
-          docker compose config
-          docker compose up -d --build
+          sudo systemctl start postgresql
+          sudo -u postgres psql --set ON_ERROR_STOP=1 -c "CREATE ROLE rainforce LOGIN PASSWORD 'change-me';"
+          sudo -u postgres createdb --owner=rainforce rainforce
+          export DATABASE_URL="postgres://rainforce:change-me@127.0.0.1:5432/rainforce?sslmode=disable"
+          ./scripts/run-local.sh > /tmp/rainforce-local.log 2>&1 &
+          app_pid=$!
+          cleanup() {
+            kill "$app_pid" 2>/dev/null || true
+            wait "$app_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
           for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:4321/ >/dev/null && curl -fsS http://127.0.0.1:4321/api/health >/dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null &&
+              curl -fsS http://127.0.0.1:4173/api/health >/dev/null; then
+              exit 0
+            fi
             sleep 2
           done
-          docker compose ps
-          docker compose logs
+          cat /tmp/rainforce-local.log
           exit 1

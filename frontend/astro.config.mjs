@@ -5,7 +5,7 @@ export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
   server: {
-    host: process.env.FRONTEND_HOST || "0.0.0.0",
-    port: Number(process.env.FRONTEND_PORT || 4321),
+    host: process.env.FRONTEND_HOST || "127.0.0.1",
+    port: Number(process.env.FRONTEND_PORT || 4173),
   },
 });

@@ -74,7 +74,7 @@ function renderError(error: unknown) {
   const hint = makeElement(
     "p",
     "muted",
-    "Check that the Rainforce container is running, then try again.",
+    "Check that Rainforce's local services are running, then try again.",
   );
   const retry = makeElement("button", "retry-button", "Try again");
   retry.type = "button";

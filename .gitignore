@@ -7,7 +7,9 @@ node_modules/
 public/assets/*.map
 frontend/node_modules/
 frontend/dist/
+frontend/.astro/
 frontend/public/
+frontend/content-seed.json
 backend/bin/
 *.sqlite
 *.sqlite-*

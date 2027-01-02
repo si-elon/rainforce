@@ -21,6 +21,10 @@ jobs:
           node-version: "24"
       - name: Validate environment contract
         run: test -f .env.example
+      - name: Validate install and uninstall scripts
+        run: |
+          bash -n scripts/install.sh scripts/uninstall.sh scripts/test-install.sh
+          bash scripts/test-install.sh
       - name: Test Go API
         working-directory: backend
         run: |

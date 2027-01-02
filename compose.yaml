@@ -21,6 +21,7 @@ services:
       start_period: 20s
 
   api:
+    image: ghcr.io/si-elon/rainforce-api:${RAINFORCE_IMAGE_TAG:-main}
     build:
       context: .
       dockerfile: backend.Dockerfile
@@ -41,7 +42,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "${API_PUBLISHED_PORT:-8080}:${GO_API_PORT:-8080}"
+      - "${PUBLISHED_BIND_ADDRESS:-0.0.0.0}:${API_PUBLISHED_PORT:-8080}:${GO_API_PORT:-8080}"
     networks:
       - rainforce
     healthcheck:
@@ -52,6 +53,7 @@ services:
       start_period: 20s
 
   frontend:
+    image: ghcr.io/si-elon/rainforce-frontend:${RAINFORCE_IMAGE_TAG:-main}
     build:
       context: .
       dockerfile: frontend.Dockerfile
@@ -68,7 +70,7 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "${FRONTEND_PUBLISHED_PORT:-4321}:${FRONTEND_PORT:-4321}"
+      - "${PUBLISHED_BIND_ADDRESS:-0.0.0.0}:${FRONTEND_PUBLISHED_PORT:-4321}:${FRONTEND_PORT:-4321}"
     networks:
       - rainforce
     healthcheck:
